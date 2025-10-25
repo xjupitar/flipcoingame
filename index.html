@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Coin Flip - Day 1/60</title>
+    <style>
+        :root {
+            --color-background: #1f2121;
+            --color-surface: #262828;
+            --color-text: #f5f5f5;
+            --color-text-secondary: rgba(167, 169, 169, 0.7);
+            --color-primary: #32b8c6;
+            --color-primary-hover: #2da6b2;
+            --color-border: rgba(119, 124, 124, 0.3);
+            --color-success: #32b8c6;
+            --color-error: #ff5459;
+            --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background: var(--color-background);
+            color: var(--color-text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .username-section {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: rgba(50, 184, 198, 0.05);
+            border-radius: 8px;
+        }
+
+        .username-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .username-input {
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: var(--color-text);
+            font-size: 16px;
+            font-weight: 500;
+            outline: none;
+            max-width: 200px;
+        }
+
+        .username-input:focus {
+            border-color: var(--color-primary);
+        }
+
+        .edit-btn {
+            background: transparent;
+            border: none;
+            color: var(--color-primary);
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px;
+        }
+
+        .topup-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(50, 184, 198, 0.15);
+            border: 1px solid var(--color-primary);
+            border-radius: 8px;
+            color: var(--color-primary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: all 0.2s;
+        }
+
+        .topup-btn:hover {
+            background: rgba(50, 184, 198, 0.25);
+        }
+
+        .leaderboard-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            color: var(--color-text);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: all 0.2s;
+        }
+
+        .leaderboard-btn:hover {
+            border-color: var(--color-primary);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--color-text);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+        }
+
+        .topup-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .topup-option {
+            padding: 16px;
+            background: var(--color-background);
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .topup-option:hover {
+            border-color: var(--color-primary);
+        }
+
+        .topup-option.selected {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #1f2121;
+        }
+
+        .topup-amount {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .confirm-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--color-primary);
+            border: none;
+            border-radius: 8px;
+            color: #1f2121;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .confirm-btn:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .leaderboard-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            color: var(--color-text);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--color-primary);
+        }
+
+        .tab-btn.active {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #1f2121;
+        }
+
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: var(--color-background);
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+        }
+
+        .leaderboard-item.current-user {
+            border-color: var(--color-primary);
+            background: rgba(50, 184, 198, 0.08);
+        }
+
+        .rank {
+            width: 32px;
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--color-primary);
+        }
+
+        .player-name {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .player-score {
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .game-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .balance {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: rgba(50, 184, 198, 0.08);
+            border-radius: 8px;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .balance-amount {
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .bet-section {
+            margin-bottom: 24px;
+        }
+
+        .bet-label {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .bet-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            color: var(--color-text);
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .bet-input:focus {
+            border-color: var(--color-primary);
+        }
+
+        .choice-section {
+            margin-bottom: 24px;
+        }
+
+        .choice-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .choice-btn {
+            padding: 16px;
+            background: var(--color-background);
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            color: var(--color-text);
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .choice-btn:hover {
+            border-color: var(--color-primary);
+            transform: translateY(-2px);
+        }
+
+        .choice-btn.selected {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #1f2121;
+        }
+
+        .coin-display {
+            text-align: center;
+            margin: 32px 0;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .coin {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 700;
+            color: #1f2121;
+            box-shadow: 0 8px 16px rgba(255, 215, 0, 0.3);
+            transition: transform 0.6s;
+        }
+
+        .coin.flipping {
+            animation: flip 0.6s ease-in-out;
+        }
+
+        @keyframes flip {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+        }
+
+        .flip-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--color-primary);
+            border: none;
+            border-radius: 8px;
+            color: #1f2121;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .flip-btn:hover {
+            background: var(--color-primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .flip-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-message {
+            text-align: center;
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .result-message.show {
+            display: block;
+        }
+
+        .result-message.win {
+            background: rgba(50, 184, 198, 0.15);
+            color: var(--color-success);
+            border: 1px solid rgba(50, 184, 198, 0.25);
+        }
+
+        .result-message.lose {
+            background: rgba(255, 84, 89, 0.15);
+            color: var(--color-error);
+            border: 1px solid rgba(255, 84, 89, 0.25);
+        }
+
+        .stats {
+            margin-top: 24px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding-top: 24px;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🪙 Crypto Coin Flip</h1>
+        </div>
+
+        <div class="game-card">
+            <div class="username-section">
+                <div class="username-display">
+                    <input type="text" class="username-input" id="username" maxlength="20">
+                    <button class="edit-btn" id="editBtn">✏️</button>
+                </div>
+            </div>
+
+            <div class="balance">
+                <div class="balance-label">Your Balance</div>
+                <div class="balance-amount" id="balance">1000</div>
+                <button class="topup-btn" id="topupBtn">💰 Top Up Credits</button>
+            </div>
+
+            <div class="bet-section">
+                <label class="bet-label">Bet Amount</label>
+                <input type="number" class="bet-input" id="betAmount" placeholder="Enter bet amount" min="1" max="1000" value="10">
+            </div>
+
+            <div class="choice-section">
+                <label class="bet-label">Choose Your Side</label>
+                <div class="choice-buttons">
+                    <button class="choice-btn" data-choice="heads">👑 HEADS</button>
+                    <button class="choice-btn" data-choice="tails">🎯 TAILS</button>
+                </div>
+            </div>
+
+            <div class="coin-display">
+                <div class="coin" id="coin">?</div>
+            </div>
+
+            <button class="flip-btn" id="flipBtn">FLIP COIN</button>
+
+            <div class="result-message" id="resultMessage"></div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Wins</div>
+                    <div class="stat-value" id="wins">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Losses</div>
+                    <div class="stat-value" id="losses">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Win Rate</div>
+                    <div class="stat-value" id="winRate">0%</div>
+                </div>
+            </div>
+
+            <button class="leaderboard-btn" id="leaderboardBtn">🏆 View Leaderboard</button>
+        </div>
+    </div>
+
+    <!-- Top Up Modal -->
+    <div class="modal" id="topupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">💰 Top Up Credits</h2>
+                <button class="close-btn" onclick="closeTopupModal()">×</button>
+            </div>
+            <div class="topup-options" id="topupOptions">
+                <div class="topup-option" data-amount="100">
+                    <div class="topup-amount">+100</div>
+                </div>
+                <div class="topup-option" data-amount="500">
+                    <div class="topup-amount">+500</div>
+                </div>
+                <div class="topup-option" data-amount="1000">
+                    <div class="topup-amount">+1000</div>
+                </div>
+                <div class="topup-option" data-amount="5000">
+                    <div class="topup-amount">+5000</div>
+                </div>
+            </div>
+            <button class="confirm-btn" id="confirmTopup">Confirm Top Up</button>
+        </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div class="modal" id="leaderboardModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">🏆 Leaderboard</h2>
+                <button class="close-btn" onclick="closeLeaderboardModal()">×</button>
+            </div>
+            <div class="leaderboard-tabs">
+                <button class="tab-btn active" data-tab="overall">Overall</button>
+                <button class="tab-btn" data-tab="winrate">Win Rate</button>
+                <button class="tab-btn" data-tab="matches">Matches</button>
+            </div>
+            <div class="leaderboard-list" id="leaderboardList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Generate random username on first visit
+        function generateUsername() {
+            const adjectives = ['Crypto', 'Mega', 'Lucky', 'Epic', 'Super', 'Quantum', 'Turbo', 'Ultra'];
+            const nouns = ['Trader', 'Whale', 'Player', 'Winner', 'Legend', 'Master', 'King', 'Boss'];
+            return adjectives[Math.floor(Math.random() * adjectives.length)] + 
+                   nouns[Math.floor(Math.random() * nouns.length)] + 
+                   Math.floor(Math.random() * 999);
+        }
+
+        // Load or initialize user data
+        let userData = {
+            username: generateUsername(),
+            balance: 1000,
+            wins: 0,
+            losses: 0,
+            gamesPlayed: 0
+        };
+
+        let balance = userData.balance;
+        let wins = userData.wins;
+        let losses = userData.losses;
+        let selectedChoice = null;
+        let selectedTopupAmount = null;
+
+        const usernameEl = document.getElementById('username');
+        const balanceEl = document.getElementById('balance');
+        const betInput = document.getElementById('betAmount');
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const coinEl = document.getElementById('coin');
+        const flipBtn = document.getElementById('flipBtn');
+        const resultMessage = document.getElementById('resultMessage');
+        const winsEl = document.getElementById('wins');
+        const lossesEl = document.getElementById('losses');
+        const winRateEl = document.getElementById('winRate');
+        const topupBtn = document.getElementById('topupBtn');
+        const leaderboardBtn = document.getElementById('leaderboardBtn');
+        const topupModal = document.getElementById('topupModal');
+        const leaderboardModal = document.getElementById('leaderboardModal');
+        const topupOptions = document.querySelectorAll('.topup-option');
+        const confirmTopupBtn = document.getElementById('confirmTopup');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+
+        // Initialize username
+        usernameEl.value = userData.username;
+
+        // Username editing
+        document.getElementById('editBtn').addEventListener('click', () => {
+            usernameEl.focus();
+            usernameEl.select();
+        });
+
+        usernameEl.addEventListener('blur', () => {
+            if (usernameEl.value.trim()) {
+                userData.username = usernameEl.value.trim();
+                saveUserData();
+            }
+        });
+
+        // Top up modal
+        topupBtn.addEventListener('click', () => {
+            topupModal.classList.add('show');
+        });
+
+        topupOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                topupOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                selectedTopupAmount = parseInt(option.dataset.amount);
+            });
+        });
+
+        confirmTopupBtn.addEventListener('click', () => {
+            if (selectedTopupAmount) {
+                balance += selectedTopupAmount;
+                userData.balance = balance;
+                updateDisplay();
+                saveUserData();
+                closeTopupModal();
+                showResult(`Successfully added ${selectedTopupAmount} credits!`, 'win');
+            }
+        });
+
+        // Leaderboard modal
+        leaderboardBtn.addEventListener('click', () => {
+            leaderboardModal.classList.add('show');
+            showLeaderboard('overall');
+        });
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                showLeaderboard(btn.dataset.tab);
+            });
+        });
+
+        function closeTopupModal() {
+            topupModal.classList.remove('show');
+            selectedTopupAmount = null;
+            topupOptions.forEach(opt => opt.classList.remove('selected'));
+        }
+
+        function closeLeaderboardModal() {
+            leaderboardModal.classList.remove('show');
+        }
+
+        function showLeaderboard(type) {
+            const players = generateLeaderboardData();
+            const leaderboardList = document.getElementById('leaderboardList');
+            
+            // Sort based on type
+            if (type === 'winrate') {
+                players.sort((a, b) => {
+                    const aRate = a.gamesPlayed > 0 ? (a.wins / a.gamesPlayed) : 0;
+                    const bRate = b.gamesPlayed > 0 ? (b.wins / b.gamesPlayed) : 0;
+                    return bRate - aRate;
+                });
+            } else if (type === 'matches') {
+                players.sort((a, b) => b.gamesPlayed - a.gamesPlayed);
+            } else {
+                // Overall: balance + wins
+                players.sort((a, b) => {
+                    const aScore = a.balance + (a.wins * 10);
+                    const bScore = b.balance + (b.wins * 10);
+                    return bScore - aScore;
+                });
+            }
+
+            leaderboardList.innerHTML = players.map((player, index) => {
+                let scoreValue;
+                if (type === 'winrate') {
+                    const rate = player.gamesPlayed > 0 ? Math.round((player.wins / player.gamesPlayed) * 100) : 0;
+                    scoreValue = rate + '%';
+                } else if (type === 'matches') {
+                    scoreValue = player.gamesPlayed;
+                } else {
+                    scoreValue = player.balance + (player.wins * 10);
+                }
+
+                const isCurrentUser = player.username === userData.username;
+                return `
+                    <div class="leaderboard-item ${isCurrentUser ? 'current-user' : ''}">
+                        <div class="rank">#${index + 1}</div>
+                        <div class="player-name">${player.username}${isCurrentUser ? ' (You)' : ''}</div>
+                        <div class="player-score">${scoreValue}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function generateLeaderboardData() {
+            // Generate dummy players + current user
+            const dummyPlayers = [
+                { username: 'CryptoKing420', balance: 15000, wins: 120, losses: 80, gamesPlayed: 200 },
+                { username: 'MegaWhale777', balance: 12500, wins: 95, losses: 105, gamesPlayed: 200 },
+                { username: 'LuckyTrader99', balance: 11000, wins: 88, losses: 62, gamesPlayed: 150 },
+                { username: 'EpicPlayer123', balance: 9800, wins: 75, losses: 75, gamesPlayed: 150 },
+                { username: 'SuperWinner88', balance: 8500, wins: 65, losses: 85, gamesPlayed: 150 },
+                { username: 'QuantumBoss55', balance: 7200, wins: 55, losses: 45, gamesPlayed: 100 },
+                { username: 'TurboMaster44', balance: 6500, wins: 48, losses: 52, gamesPlayed: 100 },
+                { username: 'UltraLegend33', balance: 5800, wins: 42, losses: 38, gamesPlayed: 80 },
+            ];
+
+            // Add current user
+            const currentPlayer = {
+                username: userData.username,
+                balance: balance,
+                wins: wins,
+                losses: losses,
+                gamesPlayed: wins + losses
+            };
+
+            return [...dummyPlayers, currentPlayer];
+        }
+
+        function saveUserData() {
+            // In a real app, this would save to a database
+            // For now, we just update the in-memory object
+            userData.balance = balance;
+            userData.wins = wins;
+            userData.losses = losses;
+            userData.gamesPlayed = wins + losses;
+        }
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                choiceBtns.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedChoice = btn.dataset.choice;
+            });
+        });
+
+        flipBtn.addEventListener('click', flipCoin);
+
+        function flipCoin() {
+            const betAmount = parseInt(betInput.value);
+
+            if (!betAmount || betAmount <= 0) {
+                showResult('Please enter a valid bet amount!', 'lose');
+                return;
+            }
+
+            if (betAmount > balance) {
+                showResult('Insufficient balance!', 'lose');
+                return;
+            }
+
+            if (!selectedChoice) {
+                showResult('Please select Heads or Tails!', 'lose');
+                return;
+            }
+
+            flipBtn.disabled = true;
+            resultMessage.classList.remove('show');
+
+            coinEl.classList.add('flipping');
+
+            setTimeout(() => {
+                const result = Math.random() < 0.5 ? 'heads' : 'tails';
+                coinEl.textContent = result === 'heads' ? '👑' : '🎯';
+                coinEl.classList.remove('flipping');
+
+                const won = result === selectedChoice;
+
+                if (won) {
+                    balance += betAmount;
+                    wins++;
+                    showResult(`You won ${betAmount}! 🎉`, 'win');
+                } else {
+                    balance -= betAmount;
+                    losses++;
+                    showResult(`You lost ${betAmount}! 😢`, 'lose');
+                }
+
+                saveUserData();
+                updateDisplay();
+                flipBtn.disabled = false;
+
+                if (balance <= 0) {
+                    showResult('Balance depleted! Click "Top Up Credits" to continue playing.', 'lose');
+                }
+            }, 600);
+        }
+
+        function showResult(message, type) {
+            resultMessage.textContent = message;
+            resultMessage.className = 'result-message show ' + type;
+        }
+
+        function updateDisplay() {
+            balanceEl.textContent = balance;
+            winsEl.textContent = wins;
+            lossesEl.textContent = losses;
+            
+            const totalGames = wins + losses;
+            const winRate = totalGames > 0 ? Math.round((wins / totalGames) * 100) : 0;
+            winRateEl.textContent = winRate + '%';
+
+            betInput.max = balance;
+        }
+    </script>
+</body>
+</html>
